@@ -453,13 +453,13 @@
     <header>
         <div class="eyebrow"> Source Screening</div>
         <h1>MDR Tool <span style="color:#c8d7ef">v1.0</span></h1>
-        <p>Enter sample concentrations and review the diagnostic ratios.</p>
+        <p>PAH Source Identification Using Diagnostic Ratios</p>
     </header>
     <div class="toolbar">
         <div class="filters" role="group" aria-label="Filter compounds"><button class="active"
-                data-filter="all">All</button><button data-filter="priority">Parent PAHs</button><button
-                data-filter="additional">Additional Parent PAHs</button><button data-filter="alkylated">Alkylated</button><button
-                data-filter="sulphur">Sulphur containing Aromatic Heterocycles</button></div>
+                data-filter="all">All</button><button data-filter="priority">USEPA 16 – Parent PAHs</button><button
+                data-filter="additional">Other Parent PAHs</button><button data-filter="alkylated">Alkylated PAHs</button><button
+                data-filter="sulphur">Sulphur Containing PAHs</button><button data-filter="homologues">Parent and Alkylated Homologues</button></div>
         <div class="tools"><label for="unit">Unit</label><select id="unit">
                 <option>mg/kg</option>
                 <option>mg/L</option>
@@ -470,7 +470,7 @@
         <section class="panel" aria-labelledby="input-title">
             <div class="panel-head">
                 <h2 id="input-title">Sample concentrations</h2>
-                <p>All 29 components are listed by category. Fields start at 0; enter at least two measured values to
+                <p>All 34 entries are listed by category. Fields start at 0; enter at least two measured values to
                     calculate ratios.</p>
             </div>
             <div class="groups" id="groups"></div>
@@ -495,15 +495,34 @@
             class="btn secondary" id="clear">Clear values</button></div>
     <script>
         const groups = [
-            { key: 'priority', title: 'Priority PAHs (1–16)', items: [['NAP', 'Naphthalene'], ['ACY', 'Acenaphthylene'], ['ACE', 'Acenaphthene'], ['FLU', 'Fluorene'], ['PHE', 'Phenanthrene'], ['ANT', 'Anthracene'], ['FLT', 'Fluoranthene'], ['PYR', 'Pyrene'], ['BaA', 'Benzo[a]anthracene'], ['CHR', 'Chrysene'], ['BbF', 'Benzo[b]fluoranthene'], ['BkF', 'Benzo[k]fluoranthene'], ['BaP', 'Benzo[a]pyrene'], ['IPY', 'Indeno[1,2,3-cd]pyrene'], ['DahA', 'Dibenzo[a,h]anthracene'], ['BPE', 'Benzo[g,h,i]perylene']] },
-            { key: 'additional', title: 'Additional parent PAHs (17–19)', items: [['BeP', 'Benzo(e)pyrene'], ['COR', 'Coronene'], ['RET', 'Retene']] },
-            { key: 'alkylated', title: 'Alkylated PAHs (20–26)', items: [['MPHE', 'Methylphenanthrenes'], ['1-MPHE', '1-Methylphenanthrene'], ['2-MPHE', '2-Methylphenanthrene'], ['3-MPHE', '3-Methylphenanthrene'], ['9-MPHE', '9-Methylphenanthrene'], ['C2-PHE', 'C2-alkyl phenanthrenes (dimethylphenanthrene homologues)'], ['C3-PHE', 'C3-alkyl phenanthrenes (trimethylphenanthrene homologues)']] },
-            { key: 'sulphur', title: 'Sulphur-containing aromatic heterocycles (27–29)', items: [['DBT', 'Dibenzothiophene'], ['C2-DBT', 'C2-alkyl dibenzothiophenes (dimethyldibenzothiophene homologues)'], ['C3-DBT', 'C3-alkyl dibenzothiophenes (trimethyldibenzothiophene homologues)']] }
+            { key: 'priority', title: 'USEPA 16 – Parent PAHs', items: [['NAP', 'Naphthalene'], ['ACY', 'Acenaphthylene'], ['ACE', 'Acenaphthene'], ['FLU', 'Fluorene'], ['PHE', 'Phenanthrene'], ['ANT', 'Anthracene'], ['FLT', 'Fluoranthene'], ['PYR', 'Pyrene'], ['BaA', 'Benzo[a]anthracene'], ['CHR', 'Chrysene'], ['BbF', 'Benzo[b]fluoranthene'], ['BkF', 'Benzo[k]fluoranthene'], ['BaP', 'Benzo[a]pyrene'], ['IPY', 'Indeno[1,2,3-cd]pyrene'], ['DahA', 'Dibenzo[a,h]anthracene'], ['BPE', 'Benzo[g,h,i]perylene']] },
+            { key: 'additional', title: 'Other Parent PAHs', items: [['BeP', 'Benzo(e)pyrene'], ['COR', 'Coronene']] },
+            { key: 'alkylated', title: 'Alkylated PAHs', items: [['RET', 'Retene'], ['MPHE', 'Methylphenanthrenes'], ['1-MPHE', '1-Methylphenanthrene'], ['2-MPHE', '2-Methylphenanthrene'], ['3-MPHE', '3-Methylphenanthrene'], ['9-MPHE', '9-Methylphenanthrene'], ['C2-PHE', 'Dimethylphenanthrene homologues (C2-alkyl phenanthrenes)'], ['C3-PHE', 'Trimethylphenanthrene homologues (C3-alkyl phenanthrenes)']] },
+            { key: 'sulphur', title: 'Sulphur Containing PAHs', items: [['DBT', 'Dibenzothiophene'], ['C2-DBT', 'Dimethyldibenzothiophene homologues'], ['C3-DBT', 'Trimethyldibenzothiophene homologues']] },
+            { key: 'homologues', title: 'Parent and Alkylated Homologues', items: [['NAP-series', 'Naphthalene Series', 2], ['PHE-series', 'Phenanthrene Series', 3], ['DBT-series', 'Dibenzothiophene Series', 3], ['FLT-series', 'Fluoranthene Series', 4], ['PYR-series', 'Pyrene Series', 4]] }
         ];
         const compounds = groups.flatMap(group => group.items);
-        const pahCodes = compounds.map(([code]) => code).filter(code => !code.includes('DBT'));
+        const pahCodes = compounds.map(([code]) => code).filter(code => !code.includes('DBT') && !code.endsWith('-series'));
         const groupHost = document.getElementById('groups'); const touched = new Set();
-        function buildInputs() { groups.forEach((group, groupIndex) => { const section = document.createElement('section'); section.className = 'group'; section.dataset.group = group.key; const title = document.createElement('h3'); title.textContent = group.title; section.append(title); const wrap = document.createElement('div'); wrap.className = 'table-wrap'; const table = document.createElement('table'); table.className = 'data-table'; table.innerHTML = '<thead><tr><th>No.</th><th>Compound</th><th>Short form</th><th>Concentration</th></tr></thead>'; const body = document.createElement('tbody'); group.items.forEach(([code, name], itemIndex) => { const tr = document.createElement('tr'); tr.dataset.code = code; tr.dataset.search = `${name} ${code}`.toLowerCase(); const number = (groupIndex === 0 ? itemIndex + 1 : groupIndex === 1 ? itemIndex + 17 : groupIndex === 2 ? itemIndex + 20 : itemIndex + 27); tr.innerHTML = `<td>${number}</td><td class="compound-name">${name}</td><td class="short">${code}</td><td><input class="concentration" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter value" aria-label="${name} concentration"></td>`; tr.querySelector('input').addEventListener('input', () => touched.add(code)); body.append(tr) }); table.append(body); wrap.append(table); section.append(wrap); groupHost.append(section) }) }
+        function buildInputs() {
+            let rowNumber = 0;
+            groups.forEach(group => {
+                const section = document.createElement('section'); section.className = 'group'; section.dataset.group = group.key;
+                const title = document.createElement('h3'); title.textContent = group.title; section.append(title);
+                const wrap = document.createElement('div'); wrap.className = 'table-wrap';
+                const table = document.createElement('table'); table.className = 'data-table';
+                const firstColumn = group.key === 'homologues' ? 'Rings' : 'No.';
+                table.innerHTML = `<thead><tr><th>${firstColumn}</th><th>PAH Name</th><th>Short form</th><th>Concentration</th></tr></thead>`;
+                const body = document.createElement('tbody');
+                group.items.forEach(([code, name, rings]) => {
+                    const tr = document.createElement('tr'); tr.dataset.code = code; tr.dataset.search = `${name} ${code}`.toLowerCase();
+                    const firstCell = group.key === 'homologues' ? rings : ++rowNumber;
+                    tr.innerHTML = `<td>${firstCell}</td><td class="compound-name">${name}</td><td class="short">${code}</td><td><input class="concentration" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter value" aria-label="${name} concentration"></td>`;
+                    tr.querySelector('input').addEventListener('input', () => touched.add(code)); body.append(tr);
+                });
+                table.append(body); wrap.append(table); section.append(wrap); groupHost.append(section);
+            });
+        }
         buildInputs();
         function collect() { const values = {}; for (const [code] of compounds) { const input = [...document.querySelectorAll('.data-table tr')].find(row => row.dataset.code === code)?.querySelector('input'); values[code] = Number(input?.value || 0); if (!Number.isFinite(values[code]) || values[code] < 0) return { values, issue: `Enter a valid non-negative concentration for ${code}.` } } return { values, issue: '' } }
         function refreshFilters() { const filter = document.querySelector('.filters button.active')?.dataset.filter || 'all', query = document.getElementById('search').value.trim().toLowerCase(); document.querySelectorAll('.group').forEach(section => { const categoryVisible = filter === 'all' || section.dataset.group === filter; let any = false; section.querySelectorAll('tbody tr').forEach(row => { const match = categoryVisible && row.dataset.search.includes(query); row.hidden = !match; if (match) any = true }); section.hidden = !any }) }
@@ -551,6 +570,9 @@
 </body>
 
 </html>
+
+
+
 
 
 
